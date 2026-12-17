@@ -282,6 +282,19 @@ button { font-family: inherit; cursor: pointer; }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: #C9D4CD; }
 .dot--on { background: var(--brand); }
 .admin-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+/* 会员收入流水面板 */
+.income-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.income-stat { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 18px 10px; background: var(--brand); color: #fff; border-radius: 14px; }
+.income-stat__num { font-size: 24px; font-weight: 800; line-height: 1.2; }
+.income-stat__label { font-size: 13px; opacity: .85; }
+.income-proof { max-height: 520px; overflow-y: auto; border: 1px solid var(--line); border-radius: 14px;
+  background: #F7F8F7; -webkit-overflow-scrolling: touch; }
+.income-proof img { width: 100%; display: block; }
+@media (max-width: 600px) {
+  .income-stats { grid-template-columns: 1fr; }
+  .income-stat { padding: 14px 10px; }
+}
 
 /* ---------- 编辑器 ---------- */
 .edit-wrap { max-width: 900px; margin: 0 auto; padding-bottom: 90px; }

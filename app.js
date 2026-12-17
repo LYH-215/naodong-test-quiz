@@ -718,6 +718,19 @@
           '</div>' +
           '<div id="codeList" class="code-list"><p class="text-sub">点击「刷新列表」查看已生成的激活码</p></div>' +
         '</div>' +
+        // 会员收入流水
+        '<div class="panel card"><div class="panel__head">' +
+          '<div class="panel__title">会员收入流水</div>' +
+          '<a class="btn btn-ghost" href="assets/member-income.jpg" target="_blank" rel="noopener">查看原图 ↗</a></div>' +
+          '<div class="pay-card__note" style="margin:0 0 14px">' +
+            '9.9 元/月会员的收款记录（微信支付自定义查询）。下方为收款明细截图，可滚动查看；点击「查看原图」在新窗口打开完整大图。</div>' +
+          '<div class="income-stats">' +
+            '<div class="income-stat"><span class="income-stat__num">53</span><span class="income-stat__label">收款笔数</span></div>' +
+            '<div class="income-stat"><span class="income-stat__num">¥524.70</span><span class="income-stat__label">合计收入</span></div>' +
+            '<div class="income-stat"><span class="income-stat__num">¥9.90</span><span class="income-stat__label">每笔单价</span></div>' +
+          '</div>' +
+          '<div class="income-proof"><img src="assets/member-income.jpg" alt="会员收入流水截图" loading="lazy"></div>' +
+        '</div>' +
         '<div class="panel card"><div class="panel__title">按设备 ID 手动开通（备用）</div>' +
           '<div class="pay-card__note" style="margin:6px 0 12px">' +
             '顾客把其设备 ID 发给你时，可在此直接开通/取消。设备 ID 可在顾客浏览器控制台获取，或由其提供。</div>' +
