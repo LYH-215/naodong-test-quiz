@@ -821,7 +821,7 @@ const INCOME_CODES = [
     $app.innerHTML =
       '<div class="admin-wrap">' +
         '<h2 class="section-title" style="margin-top:6px">内容管理后台</h2>' +
-        '<div class="panel card"><div class="panel__title">激活码管理（无需商户号的收款方式）</div>' +
+        '<div class="panel card"><div class="panel__title">激活码管理</div>' +
           '<div class="pay-card__note" style="margin:6px 0 12px">' +
             '流程：顾客扫码付款后 → 你在这里生成激活码发给顾客 → 顾客在会员页输入即自动开通。激活码一次有效。</div>' +
           '<div class="admin-actions">' +
