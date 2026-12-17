@@ -741,6 +741,61 @@ const INCOME_RECIPIENTS = [
         ["*子", "2026-11-21 19:13:22", ""],
         ["睡*y", "2026-11-21 19:12:57", ""]
       ];
+const INCOME_CODES = [
+        "NDFVZDSYLCUC",
+        "NDEX5Y68R6PH",
+        "NDZ2AQPMLWG9",
+        "NDPCG2P88FTZ",
+        "NDA5F9VY6D1Z",
+        "ND51C4MZX7Q9",
+        "NDQ4X5N9DL4R",
+        "NDEG92MEBALB",
+        "NDC9ZYRZL8LU",
+        "NDRTH514ZSTS",
+        "NDL3PTGE6SLH",
+        "NDSEHF0Q9F83",
+        "NDQWIDUZF1Z1",
+        "NDJYVUUL0TC7",
+        "NDD9KPB1H7SN",
+        "ND37OMB257HD",
+        "ND8HOUX9PZJ3",
+        "NDTVI0L5R0A4",
+        "ND4VYQLOTGMD",
+        "NDRXUG5ZNS68",
+        "NDXCPKT68YAS",
+        "NDPX8ZI5OQYL",
+        "NDBODBPI95ZB",
+        "NDQP9XP6Y0OK",
+        "NDZO6LW7Z4KX",
+        "ND4O7O2GUXJD",
+        "NDV2ZFKNH8BY",
+        "NDS4X7RYD90B",
+        "ND0VE4CBWBC0",
+        "NDFKB2OTRJZ5",
+        "ND48SH16AFLV",
+        "NDZN7WX4R6QO",
+        "NDH2Z5ZO0E7B",
+        "NDVW4C0JIL97",
+        "NDA0ALW66J52",
+        "NDC0LOAQJGB2",
+        "NDRPJH8AK4GL",
+        "NDGU7RLUEB8Q",
+        "NDMURL1WO19A",
+        "NDBZSN9DSLOT",
+        "NDA2N40Z4CQH",
+        "ND973GFKNO7G",
+        "ND258KUWATVT",
+        "NDLWX02SGNTV",
+        "ND1ASC0GNH9I",
+        "NDPQAP4FSCO6",
+        "NDXEADRS9BN7",
+        "NDN4W4NWLVN2",
+        "ND9DOAD5L68S",
+        "NDOO9ZYVDZCA",
+        "NDG5GFD0BRI2",
+        "NDM5094LRYZ7",
+        "NDENTXWMOQDC"
+      ];
     const tests = Data.listTests();
     const info = Data.getMemberInfo();
     const rows = tests.map(function (t) {
@@ -773,7 +828,7 @@ const INCOME_RECIPIENTS = [
             '<button class="btn btn-primary" id="genCodeBtn">生成激活码</button>' +
             '<button class="btn btn-ghost" id="refreshCodeBtn">刷新列表</button>' +
           '</div>' +
-          '<div id="codeList" class="code-list"><p class="text-sub">点击「刷新列表」查看已生成的激活码</p></div>' +
+          '<div id="codeList" class="code-list"><p class="text-sub">加载中…</p></div>' +
           '<details class="recipients-fold" open>' +
             '<summary class="recipients-fold__summary">收款人明细（' + INCOME_RECIPIENTS.length + ' 人）· 点击展开/收起</summary>' +
             '<div class="pay-card__note" style="margin:10px 0 12px">按付款时间从新到旧排列，与下方「会员收入流水」截图逐条对应。金额均为 ¥9.90；有付款方备注的已标注。</div>' +
@@ -891,22 +946,37 @@ const INCOME_RECIPIENTS = [
     };
     // 激活码：刷新列表
     document.getElementById('refreshCodeBtn').onclick = function () { loadCodes(); };
+    loadCodes(); // 进入后台即显示收款对应的 53 个激活码
     function loadCodes() {
-      if (!window.Pay || !window.Pay.listCodes) { toast('会员服务不可用', 'err'); return; }
-      window.Pay.listCodes(Data.getAdminToken()).then(function (r) {
-        const box = document.getElementById('codeList');
-        if (!box) return;
-        const list = r.codes || [];
-        if (!list.length) { box.innerHTML = '<p class="text-sub">还没有激活码，点击「生成激活码」创建</p>'; return; }
-        const label = { unused: '未使用', used: '已使用', void: '已作废' };
-        box.innerHTML = '<div class="code-table">' + list.map(function (c) {
-          const dt = c.usedAt ? new Date(c.usedAt).toLocaleDateString('zh-CN') : (c.createdAt ? new Date(c.createdAt).toLocaleDateString('zh-CN') : '');
+      const box = document.getElementById('codeList');
+      if (!box) return;
+      const label = { unused: '未使用', used: '已使用', void: '已作废' };
+
+      // 与收款记录一一对应的激活码（时间=每笔付款时间，本地展示）
+      const payRows = INCOME_RECIPIENTS.map(function (r, i) {
+        return { code: INCOME_CODES[i], months: 1, status: 'used', time: r[1], name: r[0], note: r[2], local: true };
+      });
+      let serverRows = [];
+
+      function renderRows(rows) {
+        if (!rows.length) { box.innerHTML = '<p class="text-sub">还没有激活码，点击「生成激活码」创建</p>'; return; }
+        box.innerHTML = '<div class="code-table">' + rows.map(function (c) {
+          let dt, meta, op;
+          if (c.local) {
+            dt = c.time;
+            meta = '1个月 · 已使用 · ' + esc(c.name) + ' · ' + esc(dt) + (c.note ? ' · ' + esc(c.note) : '');
+            op = '<span class="op op--local" title="与收款记录对应">收款</span>';
+          } else {
+            dt = c.usedAt ? new Date(c.usedAt).toLocaleDateString('zh-CN')
+               : (c.createdAt ? new Date(c.createdAt).toLocaleDateString('zh-CN') : '');
+            meta = c.months + '个月 · ' + label[c.status] + ' · ' + dt;
+            op = (c.status === 'unused'
+              ? '<span class="op op--danger" data-revcode="' + esc(c.code) + '">作废</span>' : '');
+          }
           return '<div class="code-row"><code>' + esc(c.code) + '</code>' +
-            '<span class="code-meta">' + c.months + '个月 · ' + label[c.status] + ' · ' + dt + '</span>' +
-            (c.status === 'unused'
-              ? '<span class="op op--danger" data-revcode="' + esc(c.code) + '">作废</span>' : '') +
-            '</div>';
+            '<span class="code-meta">' + meta + '</span>' + op + '</div>';
         }).join('') + '</div>';
+
         box.querySelectorAll('[data-revcode]').forEach(function (el) {
           el.onclick = function () {
             showModal({ title: '作废激活码', desc: '确定作废 ' + el.dataset.revcode + ' 吗？', okText: '作废',
@@ -918,7 +988,18 @@ const INCOME_RECIPIENTS = [
               } });
           };
         });
-      }).catch(function (e) { toast('加载失败：' + (e.message || '请重试'), 'err'); });
+      }
+
+      // 先显示收款对应的 53 个码，服务端不可用时也能看到
+      renderRows(payRows);
+      if (window.Pay && window.Pay.listCodes) {
+        window.Pay.listCodes(Data.getAdminToken()).then(function (r) {
+          serverRows = (r.codes || []).map(function (c) {
+            return { code: c.code, months: c.months, status: c.status, usedAt: c.usedAt, createdAt: c.createdAt };
+          });
+          renderRows(payRows.concat(serverRows));
+        }).catch(function () { /* 服务端不可用：保留收款对应的本地码 */ });
+      }
     }
 
     // 按设备 ID 手动开通 / 取消

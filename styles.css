@@ -94,6 +94,7 @@ button { font-family: inherit; cursor: pointer; }
 .code-row code { font-family: monospace; font-size: 14px; font-weight: 600; color: #2E7D62; user-select: all; }
 .code-meta { font-size: 12px; color: var(--ink-sub); flex: 1; }
 .code-row .op { cursor: pointer; }
+.op--local { color: #2E7D62; background: #E6F2EB; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; }
 
 /* 收款人明细（激活码面板内，可折叠列表） */
 .recipients-fold { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
